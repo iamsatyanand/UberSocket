@@ -1,5 +1,6 @@
 package com.satyanand.ubersocket.controllers;
 
+import com.satyanand.ubersocket.client.GrpcClient;
 import com.satyanand.ubersocket.dto.RideAcceptanceDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,9 +12,27 @@ import org.springframework.stereotype.Controller;
 @Slf4j
 public class SocketController {
 
+    private final GrpcClient grpcClient;
+
     @MessageMapping("/ride-acceptance")
     private void receiveRideAcceptance(RideAcceptanceDTO rideAcceptanceDTO){
         //TODO: send an API to booking service to update the booking status
+        try{
+
+            boolean success = grpcClient.acceptRide(rideAcceptanceDTO.getDriverId(), rideAcceptanceDTO.getBookingId());
+            if(success){
+                log.info("Ride acceptance successful : driverId = {}, bookingId = {}",
+                        rideAcceptanceDTO.getDriverId(), rideAcceptanceDTO.getBookingId());
+            }
+            else {
+                log.info("Ride acceptance failed : driverId = {}, bookingId = {}",
+                        rideAcceptanceDTO.getDriverId(), rideAcceptanceDTO.getBookingId());
+            }
+
+        }catch (Exception e){
+            log.error("Error processing ride acceptance : driverId = {}, bookingId = {}",
+                    rideAcceptanceDTO.getDriverId(), rideAcceptanceDTO.getBookingId(), e);
+        }
     }
 
 }
